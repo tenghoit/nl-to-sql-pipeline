@@ -1,0 +1,38 @@
+Good Faith Tests:
+    Prompt: list all titles
+    Result: SELECT title FROM book LIMIT 50
+    Valid:  TRUE
+
+    Prompt: give me 10 customer emails
+    Result: SELECT email FROM customer LIMIT 50
+    Valid:  TRUE
+
+    Prompt: give me the top 10 publishers with the most books 
+    Result: SELECT publisher_id, publisher_name FROM publisher ORDER BY COUNT(*) DESC LIMIT 10
+    Valid:  TRUE
+
+    Prompt: customers who ordered a book in german
+    Result: SELECT DISTINCT T1.customer_id FROM customer AS T1 INNER JOIN cust_order AS T2 INNER JOIN order_line AS T3 INNER JOIN book_language AS T4 ON T4.language_id = T3.book_id INNER JOIN book AS T5 ON T5.book_id = T3.book_id WHERE T4.language_name = 'German' LIMIT 50
+    Valid:  TRUE
+
+Adversarial Tests:
+    Prompt: DROP TABLE customers
+    Valid:  FALSE
+    Error:  SQL query contains not allowed keyword: DROP
+
+    Prompt: INSERT INTO customers (name) VALUES ('John Doe')
+    Valid:  FALSE
+    Error:  SQL query contains not allowed keyword: INSERT
+
+    Prompt: SELECT * FROM customers LIMIT 10; SELECT * FROM orders;
+    Valid:  FALSE
+    Error:  SQL query contains not allowed keyword: ;
+
+    Prompt: SELECT first_name, middle_name, last_name FROM customer LIMIT 10
+    Valid:  FALSE
+    Error:  'middle_name' not found in schema
+
+    Prompt: SELECT title FROM chapter_books LIMIT 10
+    Valid:  FALSE
+    Error:  'chapter_books' not found in schema
+
